@@ -17,7 +17,7 @@ BharatIntel follows an **agent-based modular architecture** where each stage of 
 ```
 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
 │  Collector   │───▶│   Curator   │───▶│ Summarizer  │───▶│  Publisher   │
-│  (11 sources)│    │ (dedup+rank)│    │ (LLM write) │    │ (PDF/HTML)  │
+│  (15 sources)│    │ (dedup+rank)│    │ (LLM write) │    │ (PDF/HTML)  │
 └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
       RSS              Semantic           Section             ReportLab
       API (GNews)      Dedup              Writers             PDF gen
