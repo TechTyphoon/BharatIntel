@@ -24,6 +24,7 @@ from agents.curator.deduplicator import Deduplicator
 from agents.curator.models import RankedArticle
 from agents.ranker.agent import RankerAgent
 from core.logger import get_logger
+from agents.curator.source_mix import round_robin_by_source
 
 log = get_logger("curator")
 
@@ -108,8 +109,9 @@ class CuratorAgent:
         max_to_rank = 30
         if len(deduped) > max_to_rank:
             log.info("curator_pre_filter", before=len(deduped), cap=max_to_rank)
-            # Keep the first max_to_rank articles (sources already sorted by priority)
-            deduped = deduped[:max_to_rank]
+            # Take one article per source per round, so every source gets a share
+            # instead of the first two or three sources in config order.
+            deduped = round_robin_by_source(deduped, max_to_rank)
 
         # ── Step 2: Rank via dedicated ranker module ─────────────────
         ranked = await self._ranker.run(deduped)

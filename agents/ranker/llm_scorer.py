@@ -32,6 +32,7 @@ from agents.collector.models import RawArticle
 from core.exceptions import LLMError, LLMResponseError
 from core.llm_client import LLMClient
 from core.logger import get_logger
+from agents.ranker.keyword_match import compile_keywords, matching_keywords
 
 log = get_logger("ranker.llm_scorer")
 
@@ -84,6 +85,8 @@ _KEYWORD_SIGNALS: dict[str, dict[str, int]] = {
     "launch":     {"relevance": 4, "impact": 3, "novelty": 5, "timeliness": 5},
     "update":     {"relevance": 3, "impact": 2, "novelty": 2, "timeliness": 3},
 }
+
+_KEYWORD_PATTERNS = compile_keywords(_KEYWORD_SIGNALS)
 
 _DEFAULT_FALLBACK = {"relevance": 3, "impact": 3, "novelty": 3, "timeliness": 3}
 
@@ -208,10 +211,9 @@ class LLMScorer:
         text = f"{article.title} {article.snippet}".lower()
         best = dict(_DEFAULT_FALLBACK)
 
-        for keyword, signals in _KEYWORD_SIGNALS.items():
-            if keyword in text:
-                for dim, val in signals.items():
-                    best[dim] = max(best[dim], val)
+        for keyword in matching_keywords(text, _KEYWORD_PATTERNS):
+            for dim, val in _KEYWORD_SIGNALS[keyword].items():
+                best[dim] = max(best[dim], val)
 
         category = article.categories[0] if article.categories else "editors_picks"
         if category not in VALID_CATEGORIES:
